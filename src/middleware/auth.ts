@@ -3,7 +3,6 @@ import { eq } from 'drizzle-orm';
 import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
 import { verifySessionToken } from '../lib/auth-crypto.ts';
-import { adminAuth } from '../lib/firebase-admin.ts';
 import type { AuthUser, UserRole } from '../types.ts';
 
 export interface AuthRequest extends Request {
@@ -29,38 +28,8 @@ export async function requireAuth(
 
   try {
     const customSession = verifySessionToken(token);
-    if (customSession) {
-      const [dbUser] = await db
-        .select({
-          id: users.id,
-          email: users.email,
-          name: users.name,
-          role: users.role,
-          active: users.active,
-        })
-        .from(users)
-        .where(eq(users.id, customSession.userId))
-        .limit(1);
-
-      if (!dbUser || !dbUser.active) {
-        res.status(401).json({ error: 'Sessão inválida ou usuário desativado.' });
-        return;
-      }
-
-      req.authUser = {
-        id: dbUser.id,
-        email: dbUser.email,
-        name: dbUser.name,
-        role: dbUser.role as UserRole,
-      };
-      next();
-      return;
-    }
-
-    const decoded = await adminAuth.verifyIdToken(token);
-    const email = (decoded.email ?? '').trim().toLowerCase();
-    if (!email) {
-      res.status(401).json({ error: 'Conta sem e-mail verificado.' });
+    if (!customSession) {
+      res.status(401).json({ error: 'Sessão expirada ou inválida. Faça login novamente.' });
       return;
     }
 
@@ -73,11 +42,11 @@ export async function requireAuth(
         active: users.active,
       })
       .from(users)
-      .where(eq(users.email, email))
+      .where(eq(users.id, customSession.userId))
       .limit(1);
 
     if (!dbUser || !dbUser.active) {
-      res.status(403).json({ error: 'Usuário não autorizado para acessar o painel.' });
+      res.status(401).json({ error: 'Sessão inválida ou usuário desativado.' });
       return;
     }
 

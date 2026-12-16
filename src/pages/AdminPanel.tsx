@@ -17,7 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { signInWithGooglePopup, signOutFirebase } from '../lib/firebase.ts';
 import {
   buildWhatsAppLink,
   formatAvailability,
@@ -200,29 +199,6 @@ export function AdminPanel({
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setAuthError('');
-    setAuthLoading(true);
-    try {
-      const idToken = await signInWithGooglePopup();
-      const res = await fetch('/api/auth/firebase', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${idToken}` },
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        await signOutFirebase().catch(() => undefined);
-        setAuthError(data?.error || 'Conta Google não autorizada.');
-        return;
-      }
-      onAuthenticated(data.token || idToken, data.user);
-    } catch {
-      setAuthError('Login com Google cancelado ou não autorizado.');
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
   const handleDeleteVehicle = async () => {
     if (!deleteTarget || !authToken) return;
     try {
@@ -280,29 +256,15 @@ export function AdminPanel({
               </div>
             )}
 
-            <div className="mt-6">
-              <button
-                type="button"
-                disabled={authLoading}
-                onClick={handleGoogleSignIn}
-                className="liquid-glass-yellow ios-press w-full rounded-full px-5 py-3 text-sm font-bold text-zinc-950 hover:bg-yellow-300 disabled:opacity-60 cursor-pointer"
-              >
-                {authLoading ? 'Conectando...' : 'Entrar em 1 clique com Google (sem digitar senha)'}
-              </button>
-              <p className="mt-2 text-center text-[11px] text-zinc-400">
-                Acesso liberado automaticamente apenas para o e-mail autorizado do dono.
-              </p>
-            </div>
-
             {ownerConfigured === null ? (
               <div className="mt-8 flex items-center justify-center py-8 text-zinc-400">
                 <Loader2 className="h-5 w-5 animate-spin" />
               </div>
             ) : ownerConfigured === false ? (
-              <form onSubmit={handleBootstrapOwner} className="mt-6 space-y-4 border-t border-zinc-800 pt-5">
-                <p className="text-xs font-medium text-zinc-300">
-                  Ou defina um e-mail e senha próprios para o dono:
-                </p>
+              <form onSubmit={handleBootstrapOwner} className="mt-6 space-y-4">
+                <div className="rounded-2xl border border-yellow-400/25 bg-yellow-400/10 px-4 py-3 text-xs leading-relaxed text-yellow-100">
+                  Primeiro acesso do painel: crie abaixo o e-mail e a senha do dono para proteger a loja. Depois disso, o painel fica bloqueado para login normal.
+                </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300">
@@ -348,14 +310,13 @@ export function AdminPanel({
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="ios-press w-full rounded-full border border-zinc-700 bg-zinc-950 px-5 py-3 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
+                  className="liquid-glass-yellow ios-press w-full rounded-full px-5 py-3 text-sm font-bold text-zinc-950 hover:bg-yellow-300 disabled:opacity-60 cursor-pointer"
                 >
-                  {authLoading ? 'Configurando...' : 'Criar Acesso com Senha e Entrar'}
+                  {authLoading ? 'Configurando...' : 'Criar Acesso do Dono e Entrar'}
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleLogin} className="mt-6 space-y-4 border-t border-zinc-800 pt-5">
-                <p className="text-xs font-medium text-zinc-300">Ou entre com e-mail e senha:</p>
+              <form onSubmit={handleLogin} className="mt-6 space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300">E-mail</label>
                   <input
@@ -381,9 +342,9 @@ export function AdminPanel({
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="ios-press w-full rounded-full border border-zinc-700 bg-zinc-950 px-5 py-3 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
+                  className="liquid-glass-yellow ios-press w-full rounded-full px-5 py-3 text-sm font-bold text-zinc-950 hover:bg-yellow-300 disabled:opacity-60 cursor-pointer"
                 >
-                  {authLoading ? 'Entrando...' : 'Entrar com E-mail e Senha'}
+                  {authLoading ? 'Entrando...' : 'Entrar no Painel'}
                 </button>
               </form>
             )}

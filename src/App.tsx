@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Footer } from './components/Footer.tsx';
 import { Navbar } from './components/Navbar.tsx';
 import { ServiceRequestForm } from './components/ServiceRequestForm.tsx';
-import { signOutFirebase } from './lib/firebase.ts';
 import { buildWhatsAppLink } from './lib/format.ts';
 import { AdminPanel } from './pages/AdminPanel.tsx';
 import {
@@ -78,7 +77,6 @@ export default function App() {
         onLogout={() => {
           setAuthToken(null);
           setAuthUser(null);
-          signOutFirebase().catch(() => undefined);
         }}
         onNavigate={(next) => {
           navigate(next);

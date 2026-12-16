@@ -10,7 +10,6 @@ import { db } from './src/db/index.ts';
 import { serviceRequests, storeSettings, users, vehicles } from './src/db/schema.ts';
 import { ensureSeeded } from './src/db/seed.ts';
 import { hashPassword, signSessionToken, verifyPassword } from './src/lib/auth-crypto.ts';
-import { adminAuth } from './src/lib/firebase-admin.ts';
 import {
   getStorageProviderLabel,
   isR2Configured,
@@ -26,7 +25,6 @@ import type {
   VehicleSpec,
 } from './src/types.ts';
 
-const OWNER_ALLOWED_GOOGLE_EMAIL = 'automecanicakaen@gmail.com';
 const VALID_AVAILABILITIES = new Set<VehicleAvailability>([
   'disponivel',
   'sob_encomenda',
@@ -330,7 +328,7 @@ async function startServer() {
   });
 
   // ============================================================================
-  // AUTHENTICATION API (Own email/password + First-run owner claim + Firebase)
+  // AUTHENTICATION API (Email/password + First-run owner claim)
   // ============================================================================
   app.get('/api/auth/status', async (_req, res) => {
     try {
@@ -466,96 +464,6 @@ async function startServer() {
     } catch (error) {
       console.error('Erro no login:', error);
       res.status(500).json({ error: 'Erro interno ao autenticar.' });
-    }
-  });
-
-  app.post('/api/auth/firebase', async (req, res) => {
-    try {
-      await ensureSeeded();
-      const authHeader = req.headers.authorization;
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        res.status(401).json({ error: 'Token Google ausente.' });
-        return;
-      }
-      const idToken = authHeader.slice('Bearer '.length).trim();
-      const decoded = await adminAuth.verifyIdToken(idToken);
-      const email = (decoded.email ?? '').trim().toLowerCase();
-      if (!email) {
-        res.status(401).json({ error: 'Conta Google sem e-mail.' });
-        return;
-      }
-
-      const [existing] = await db
-        .select()
-        .from(users)
-        .where(eq(users.email, email))
-        .limit(1);
-
-      if (existing) {
-        if (!existing.active) {
-          res.status(403).json({ error: 'Usuário desativado.' });
-          return;
-        }
-        const [updated] = await db
-          .update(users)
-          .set({ uid: decoded.uid, updatedAt: new Date() })
-          .where(eq(users.id, existing.id))
-          .returning();
-
-        const sessionToken = signSessionToken({
-          userId: updated.id,
-          email: updated.email,
-          role: updated.role as UserRole,
-        });
-
-        res.json({
-          token: sessionToken,
-          user: {
-            id: updated.id,
-            email: updated.email,
-            name: updated.name,
-            role: updated.role as UserRole,
-          },
-        });
-        return;
-      }
-
-      if (email === OWNER_ALLOWED_GOOGLE_EMAIL) {
-        const [createdOwner] = await db
-          .insert(users)
-          .values({
-            uid: decoded.uid,
-            email,
-            name: decoded.name || 'Proprietário REGIS MOBI',
-            role: 'owner',
-            active: true,
-          })
-          .returning();
-
-        const sessionToken = signSessionToken({
-          userId: createdOwner.id,
-          email: createdOwner.email,
-          role: 'owner',
-        });
-
-        res.json({
-          token: sessionToken,
-          user: {
-            id: createdOwner.id,
-            email: createdOwner.email,
-            name: createdOwner.name,
-            role: createdOwner.role as UserRole,
-          },
-        });
-        return;
-      }
-
-      res.status(403).json({
-        error: 'Este e-mail Google não está autorizado na equipe REGIS MOBI.',
-      });
-    } catch (error) {
-      console.error('Erro na autenticação Google:', error);
-      res.status(401).json({ error: 'Falha ao validar login Google.' });
     }
   });
 
