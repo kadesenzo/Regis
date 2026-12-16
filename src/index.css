@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS 26 Liquid Glass Surfaces */
+.liquid-glass-light {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 10px 34px rgba(9, 9, 11, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.liquid-glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(228, 228, 231, 0.85);
+  box-shadow:
+    0 8px 28px rgba(9, 9, 11, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.liquid-glass-dark {
+  background: rgba(24, 24, 27, 0.68);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.liquid-glass-yellow {
+  background: rgba(250, 204, 21, 0.95);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(254, 240, 138, 0.75);
+  box-shadow:
+    0 10px 26px rgba(250, 204, 21, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+/* iOS 26 Spring Entrance & Motion (compositor-only: transform + opacity) */
+@keyframes iosSpringIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes iosSlideFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(22px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes iosSheetPop {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-ios-in {
+  animation: iosSpringIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ios-right {
+  animation: iosSlideFromRight 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ios-sheet {
+  animation: iosSheetPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ios-delay-1 {
+  animation-delay: 70ms;
+}
+
+.ios-delay-2 {
+  animation-delay: 140ms;
+}
+
+.ios-delay-3 {
+  animation-delay: 210ms;
+}
+
+.ios-delay-4 {
+  animation-delay: 280ms;
+}
+
+.ios-press {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    box-shadow 220ms ease,
+    border-color 180ms ease;
+}
+
+.ios-press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ios-in,
+  .animate-ios-right,
+  .animate-ios-sheet {
+    animation: none !important;
+  }
+  .ios-press,
+  .ios-press:active {
+    transition: none !important;
+    transform: none !important;
+  }
+}

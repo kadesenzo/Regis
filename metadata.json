@@ -1,0 +1,8 @@
+{
+  "name": "REGIS MOBI | Mobilidade Elétrica",
+  "description": "Venda de veículos elétricos, assistência técnica especializada, peças originais e pós-venda em Registro – SP e Vale do Ribeira.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
